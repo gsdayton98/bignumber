@@ -8,14 +8,12 @@
 #define BIGNUMBER_ARRAY_HPP
 
 #include <cstddef>
+#include <exception>
 #include <expected>
+#include <memory>
 #include <new>
 
-namespace big_number {
-    enum class Error {
-        bad_allocation
-    };
-
+namespace bignumber {
     template <typename ElementType>
     class Array
     {
@@ -26,7 +24,7 @@ namespace big_number {
         Array(std::size_t requestedCapacity, ElementType *space);
 
     public:
-        static auto create(std::size_t requestedCapacity) -> std::expected<Array, Error>;
+        static auto create(std::size_t requestedCapacity) -> std::expected<Array, std::shared_ptr<std::exception> >;
         ~Array() {delete[] data;}
 
         Array(const Array&) = delete;
@@ -71,10 +69,10 @@ namespace big_number {
 
 
     template <typename ElementType>
-    auto Array<ElementType>::create(std::size_t requestedCapacity) -> std::expected<Array, Error>
+    auto Array<ElementType>::create(std::size_t requestedCapacity) -> std::expected<Array, std::shared_ptr<std::exception>>
     {
-        ElementType *space = new(std::nothrow) ElementType[requestedCapacity];
-        if (space == nullptr) return std::unexpected(Error::bad_allocation);
+        auto *space = new(std::nothrow) ElementType[requestedCapacity];
+        if (space == nullptr) return std::unexpected(std::make_shared<std::bad_alloc>());
 
         return Array {requestedCapacity, space};
     }
