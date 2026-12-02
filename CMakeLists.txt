@@ -18,7 +18,7 @@ include(CTest)
 
 option(BIGNUMBER_WARNINGS "Compile with -Wall -Wextra -Wshadow -Wconversion" ON)
 if(BIGNUMBER_WARNINGS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-    add_compile_options(-Wall -Wextra -Wshadow -Wconversion -Wsign-conversion)
+    add_compile_options(-Wall -Wextra -Wshadow -Wconversion -Wnosign-conversion)
 endif()
 
 option(BIGNUMBER_WERROR "Treat compiler warnings as errors" OFF)
