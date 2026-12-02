@@ -8,28 +8,55 @@
 #define BIGNUMBER_ARRAY_HPP
 
 #include <cstddef>
-#include <exception>
+#include <stdexcept>
 #include <expected>
 #include <memory>
 #include <new>
 
 namespace bignumber {
+    /**
+     *
+     * @tparam ElementType
+     */
     template <typename ElementType>
     class Array
     {
-        std::size_t mCapacity;
-        std::size_t mSize;
-        ElementType *data;
+        std::size_t mCapacity;  /// Max capacity of the Array
+        std::size_t mSize;      /// Current length of the Array
+        ElementType *data;      /// Array of ElementType
 
-        Array(std::size_t requestedCapacity, ElementType *space);
+        /**
+         * Construct an empty array with the given capacity and space.
+         * This is a simple structure initialization. No error checking is done.
+         * If space is NULL then a segmentation fault will eventually occur.
+         *
+         * @param sizeofSpace Set to the number of elements in the space buffer.
+         * @param space Pointer to buffer to contain the elements.
+         */
+        Array(std::size_t sizeofSpace, ElementType *space);
 
     public:
+        /**
+         * Create a new empty Array with the requested capacity.
+         *
+         * @param requestedCapacity Number of elements to allocate space for.
+         * @return The new Array on success, or an exception object on any sort of failure.
+         */
         static auto create(std::size_t requestedCapacity) -> std::expected<Array, std::shared_ptr<std::exception> >;
+
+        /**
+         * Destructor
+         */
         ~Array() {delete[] data;}
 
         Array(const Array&) = delete;
         auto operator=(const Array&) -> Array& = delete;
 
+        /**
+         * Move constructor
+         * Construct a new array from the components of another Array. The other Array will be destroyed after the move.
+         * @param other The other Array to move.
+         */
         Array(Array&& other) noexcept
             : mCapacity(other.mCapacity),
               mSize(other.mSize),
@@ -40,6 +67,11 @@ namespace bignumber {
             other.data = nullptr;
         }
 
+        /**
+         * Move version of the assignment operator.
+         * @param other
+         * @return
+         */
         auto operator=(Array&& other) noexcept -> Array&
         {
             if (this != &other) {
@@ -54,14 +86,68 @@ namespace bignumber {
             return *this;
         }
 
+        /**
+         * Return the number of elements this array can contain.
+         * @return Capacity in number of elements that this Array can contain.
+         */
         [[nodiscard]] auto capacity() const -> std::size_t {return mCapacity;}
+
+        /**
+         * Return the number of elements currently in the Array.
+         * @return Number of elements currently in the Array.
+         */
         [[nodiscard]] auto size() const -> std::size_t {return mSize;}
+
+        /**
+         * Push an element to the back of the Array
+         * @param element element to copy to back of the Array.
+         * @return On errors returns an exception object.
+         */
+        [[nodiscard]] auto push_back(const ElementType& element) -> std::expected<void, std::shared_ptr<std::exception> >;
+
+        /**
+         * Move an element to the back of the Array.
+         * @param element Element to move to the back of the array.
+         * @return On errors returns an exception object.
+         */
+        [[nodiscard]] auto push_back(const ElementType&& element) -> std::expected<void, std::shared_ptr<std::exception> >;
+
+        /**
+         * Access the nth element of the array.
+         * The access is not checked, because in a range operation it doesn't make sense to check every access. Use
+         * the `at()` method for checked access.
+         * @param n Index of the element to access;
+         * @return reference to the element;
+         */
+        auto operator[](std::size_t n) -> ElementType& { return data[n]; }
+
+        /**
+         * Access the nth element of the array as a const reference.
+         * @param n Index of the element to access;
+         * @return const reference to the element.
+         */
+        auto operator[](std::size_t n) const -> const ElementType& { return data[n]; }
+
+        /**
+         * Access the nth element of the array.
+         * @param n  Index of the element to access;
+         * @return std::expected object. Has a reference to the element on success, a std::out_of_range exception object otherwise.
+         */
+        auto at(std::size_t n) -> std::expected<ElementType&, std::shared_ptr<std::exception> >;
+
+        /**
+         * Access the nth element of the array.
+         * @param n  Index of the element to access;
+         * @return std::expected object. Has a reference to the element on success, a std::out_of_range exception object otherwise.
+         */
+        auto at(std::size_t n) const -> std::expected<const ElementType&, std::shared_ptr<std::exception> >;
+
     };
 
 
     template<typename ElementType>
-    Array<ElementType>::Array(const std::size_t requestedCapacity, ElementType* space)
-        : mCapacity(requestedCapacity),
+    Array<ElementType>::Array(const std::size_t sizeofSpace, ElementType* space)
+        : mCapacity(sizeofSpace),
           mSize{0},
           data(space)
     {}
@@ -75,6 +161,52 @@ namespace bignumber {
         if (space == nullptr) return std::unexpected(std::make_shared<std::bad_alloc>());
 
         return Array {requestedCapacity, space};
+    }
+
+
+    template<typename ElementType>
+    auto Array<ElementType>::push_back(const ElementType &element) -> std::expected<void, std::shared_ptr<std::exception> >
+    {
+        auto place = mSize + 1;
+        if (mSize < mCapacity) {
+            data[place] = element;
+            mSize = place;
+            return {};
+        }
+        return std::unexpected(std::make_shared<std::bad_alloc>());
+    }
+
+
+
+    template<typename ElementType>
+    auto Array<ElementType>::push_back(const ElementType &&element) -> std::expected<void, std::shared_ptr<std::exception> >
+    {
+        auto place = mSize + 1;
+        if (mSize < mCapacity) {
+            data[place] = std::move(element);
+            mSize = place;
+            return {};
+        }
+        return std::unexpected(std::make_shared<std::bad_alloc>());
+    }
+
+    template <typename ElementType>
+    auto Array<ElementType>::at(std::size_t n) -> std::expected<ElementType&, std::shared_ptr<std::exception> >
+    {
+        if (n < mSize) {
+            return data[n];
+        }
+        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
+    }
+
+    template <typename ElementType>
+
+    auto Array<ElementType>::at(std::size_t n) const -> std::expected<const ElementType&, std::shared_ptr<std::exception> >
+    {
+        if (n < mSize) {
+            return data[n];
+        }
+        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
     }
 
 
