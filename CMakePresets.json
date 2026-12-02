@@ -38,15 +38,6 @@
       }
     },
     {
-      "name": "benchmark",
-      "displayName": "Release with the benchmarks (needs the oscpp package)",
-      "inherits": "base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BIGNUMBER_BENCHMARKS": "ON"
-      }
-    },
-    {
       "name": "docs",
       "displayName": "API documentation only",
       "inherits": "base",
@@ -61,7 +52,6 @@
     { "name": "release", "configurePreset": "release" },
     { "name": "asan", "configurePreset": "asan" },
     { "name": "werror", "configurePreset": "werror" },
-    { "name": "benchmark", "configurePreset": "benchmark" },
     { "name": "docs", "configurePreset": "docs", "targets": ["docs"] }
   ],
   "testPresets": [

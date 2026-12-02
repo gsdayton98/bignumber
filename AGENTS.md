@@ -80,7 +80,7 @@ The root `CMakeLists.txt` defaults `CMAKE_INSTALL_PREFIX` to `$HOME`. `cmake --i
 The install keeps each file's modification time, so a re-installed but unchanged file (such as the generated
 `bignumber_export.h`) shows its old timestamp. `CMakeLists.txt` also includes CPack for packaging.
 
-The CMake namespace `bignumber::` names the package; the C++ namespace is `big_number`.
+The CMake namespace `bignumber::` names the package; the C++ namespace is `bignumber`.
 
 ## Layout and style
 
@@ -96,6 +96,6 @@ The CMake namespace `bignumber::` names the package; the C++ namespace is `big_n
   case-insensitive, so names that differ only in case collide there. Class names start with a capital and use CamelCase
   (`Array`). Tools that dictate a name keep it (`README.md`, `CMakeLists.txt`, `AGENTS.md`, `CLAUDE.md`). A case-only
   rename needs `git mv` through a temporary name on the Mac.
-- **Namespace:** C++ code lives in namespace `big_number`.
+- **Namespace:** C++ code lives in namespace `bignumber`.
 - **Line endings:** every text file is LF. `.gitattributes` (`* text=auto eol=lf`) enforces it and converts CRLF on
   commit.
