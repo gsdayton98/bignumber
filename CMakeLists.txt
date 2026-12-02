@@ -66,6 +66,12 @@ if(BUILD_TESTING AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt)
     add_subdirectory(test)
 endif()
 
+# API documentation: cmake --build <dir> --target docs. Needs Doxygen, and network access to fetch the theme.
+option(BIGNUMBER_DOCS "Add a 'docs' target that builds the API documentation with Doxygen" OFF)
+if(BIGNUMBER_DOCS)
+    add_subdirectory(docs)
+endif()
+
 #Packaging support
 set(CPACK_PACKAGE_VENDOR "Glen Dayton")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Numeric Utilities")
