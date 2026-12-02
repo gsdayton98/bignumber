@@ -110,7 +110,7 @@ namespace bignumber {
          * @param element Element to move to the back of the array.
          * @return On errors returns an exception object.
          */
-        [[nodiscard]] auto push_back(const ElementType&& element) -> std::expected<void, std::shared_ptr<std::exception> >;
+        [[nodiscard]] auto push_back(ElementType&& element) -> std::expected<void, std::shared_ptr<std::exception> >;
 
         /**
          * Access the nth element of the array.
@@ -127,21 +127,6 @@ namespace bignumber {
          * @return const reference to the element.
          */
         auto operator[](std::size_t n) const -> const ElementType& { return data[n]; }
-
-        /**
-         * Access the nth element of the array.
-         * @param n  Index of the element to access;
-         * @return std::expected object. Has a reference to the element on success, a std::out_of_range exception object otherwise.
-         */
-        auto at(std::size_t n) -> std::expected<ElementType&, std::shared_ptr<std::exception> >;
-
-        /**
-         * Access the nth element of the array.
-         * @param n  Index of the element to access;
-         * @return std::expected object. Has a reference to the element on success, a std::out_of_range exception object otherwise.
-         */
-        auto at(std::size_t n) const -> std::expected<const ElementType&, std::shared_ptr<std::exception> >;
-
     };
 
 
@@ -167,10 +152,9 @@ namespace bignumber {
     template<typename ElementType>
     auto Array<ElementType>::push_back(const ElementType &element) -> std::expected<void, std::shared_ptr<std::exception> >
     {
-        auto place = mSize + 1;
         if (mSize < mCapacity) {
-            data[place] = element;
-            mSize = place;
+            data[mSize] = element;
+            ++mSize;
             return {};
         }
         return std::unexpected(std::make_shared<std::bad_alloc>());
@@ -179,37 +163,15 @@ namespace bignumber {
 
 
     template<typename ElementType>
-    auto Array<ElementType>::push_back(const ElementType &&element) -> std::expected<void, std::shared_ptr<std::exception> >
+    auto Array<ElementType>::push_back(ElementType &&element) -> std::expected<void, std::shared_ptr<std::exception> >
     {
-        auto place = mSize + 1;
         if (mSize < mCapacity) {
-            data[place] = std::move(element);
-            mSize = place;
+            data[mSize] = std::move(element);
+            ++mSize;
             return {};
         }
         return std::unexpected(std::make_shared<std::bad_alloc>());
     }
-
-    template <typename ElementType>
-    auto Array<ElementType>::at(std::size_t n) -> std::expected<ElementType&, std::shared_ptr<std::exception> >
-    {
-        if (n < mSize) {
-            return data[n];
-        }
-        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
-    }
-
-    template <typename ElementType>
-
-    auto Array<ElementType>::at(std::size_t n) const -> std::expected<const ElementType&, std::shared_ptr<std::exception> >
-    {
-        if (n < mSize) {
-            return data[n];
-        }
-        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
-    }
-
-
 }
 
 
