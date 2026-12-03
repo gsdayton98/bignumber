@@ -36,7 +36,8 @@ endif()
 
 add_library(bignumber SHARED
         src/array.cpp
-        include/bignumber/array.hpp)
+        include/bignumber/array.hpp
+        include/bignumber/result.hpp)
 target_include_directories(bignumber PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
@@ -50,7 +51,8 @@ generate_export_header(bignumber
 
 
 set_target_properties(bignumber PROPERTIES INSTALL_NAME_DIR "${CMAKE_INSTALL_PREFIX}/lib")
-set(HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/bignumber/array.hpp)
+set(HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/bignumber/array.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/bignumber/result.hpp)
 set_target_properties(bignumber PROPERTIES PUBLIC_HEADER "${HEADERS};${CMAKE_CURRENT_BINARY_DIR}/bignumber/bignumber_export.h")
 
 

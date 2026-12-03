@@ -12,6 +12,7 @@
 #include <expected>
 #include <memory>
 #include <new>
+#include <bignumber/result.hpp>
 
 namespace bignumber {
     /**
@@ -127,6 +128,22 @@ namespace bignumber {
          * @return const reference to the element.
          */
         auto operator[](std::size_t n) const noexcept -> const ElementType& { return data[n]; }
+
+        /**
+         * Access the nth element of the array, checking the index.
+         * @param n Index of the element to access.
+         * @return Result holding a reference to the element on success, or a std::out_of_range exception object when
+         * n is not less than size().
+         */
+        auto at(std::size_t n) noexcept -> Result<ElementType&>;
+
+        /**
+         * Access the nth element of the array as a const reference, checking the index.
+         * @param n Index of the element to access.
+         * @return Result holding a const reference to the element on success, or a std::out_of_range exception object
+         * when n is not less than size().
+         */
+        auto at(std::size_t n) const noexcept -> Result<const ElementType&>;
     };
 
 
@@ -171,6 +188,20 @@ namespace bignumber {
             return {};
         }
         return std::unexpected(std::make_shared<std::bad_alloc>());
+    }
+
+    template <typename ElementType>
+    auto Array<ElementType>::at(std::size_t n) noexcept -> Result<ElementType&>
+    {
+        if (n < mSize) return data[n];
+        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
+    }
+
+    template <typename ElementType>
+    auto Array<ElementType>::at(std::size_t n) const noexcept -> Result<const ElementType&>
+    {
+        if (n < mSize) return data[n];
+        return std::unexpected(std::make_shared<std::out_of_range>("Array index out of range"));
     }
 }
 

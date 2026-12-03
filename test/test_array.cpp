@@ -120,6 +120,44 @@ BOOST_AUTO_TEST_CASE(test_push_back_full)
     BOOST_CHECK_EQUAL(array[0], 1);
 }
 
+BOOST_AUTO_TEST_CASE(test_at)
+{
+    auto result = bignumber::Array<int>::create(3);
+    BOOST_REQUIRE(result.has_value());
+    auto& array = result.value();
+    BOOST_REQUIRE(array.push_back(4).has_value());
+    BOOST_REQUIRE(array.push_back(5).has_value());
+
+    const auto first = array.at(0);
+    BOOST_REQUIRE(first.has_value());
+    BOOST_CHECK_EQUAL(first.value(), 4);
+
+    // at() yields a reference, so it can modify the element.
+    const auto second = array.at(1);
+    BOOST_REQUIRE(second.has_value());
+    second.value() = 50;
+    BOOST_CHECK_EQUAL(array[1], 50);
+
+    // Within capacity but beyond size is out of range.
+    const auto beyondSize = array.at(2);
+    BOOST_REQUIRE(! beyondSize.has_value());
+    BOOST_CHECK(dynamic_cast<std::out_of_range*>(beyondSize.error().get()) != nullptr);
+    BOOST_CHECK(! array.at(100).has_value());
+}
+
+BOOST_AUTO_TEST_CASE(test_at_const)
+{
+    auto result = bignumber::Array<int>::create(2);
+    BOOST_REQUIRE(result.has_value());
+    BOOST_REQUIRE(result.value().push_back(9).has_value());
+
+    const auto& array = result.value();
+    const auto present = array.at(0);
+    BOOST_REQUIRE(present.has_value());
+    BOOST_CHECK_EQUAL(present.value(), 9);
+    BOOST_CHECK(! array.at(1).has_value());
+}
+
 BOOST_AUTO_TEST_CASE(test_non_trivial_element)
 {
     auto result = bignumber::Array<std::string>::create(2);
