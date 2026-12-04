@@ -43,7 +43,7 @@ namespace bignumber {
          * @param requestedCapacity Number of elements to allocate space for.
          * @return The new Array on success, or an exception object on any sort of failure.
          */
-        static auto create(std::size_t requestedCapacity) noexcept  -> std::expected<Array, std::shared_ptr<std::exception> >;
+        static auto create(std::size_t requestedCapacity) noexcept  -> Result<Array>;
 
         /**
          * Destructor
@@ -104,14 +104,14 @@ namespace bignumber {
          * @param element element to copy to back of the Array.
          * @return On errors returns an exception object.
          */
-        [[nodiscard]] auto push_back(const ElementType& element) noexcept -> std::expected<void, std::shared_ptr<std::exception> >;
+        [[nodiscard]] auto push_back(const ElementType& element) noexcept -> Result<void>;
 
         /**
          * Move an element to the back of the Array.
          * @param element Element to move to the back of the array.
          * @return On errors returns an exception object.
          */
-        [[nodiscard]] auto push_back(ElementType&& element) noexcept -> std::expected<void, std::shared_ptr<std::exception> >;
+        [[nodiscard]] auto push_back(ElementType&& element) noexcept -> Result<void>;
 
         /**
          * Access the nth element of the array.
@@ -157,7 +157,7 @@ namespace bignumber {
 
 
     template <typename ElementType>
-    auto Array<ElementType>::create(std::size_t requestedCapacity) noexcept -> std::expected<Array, std::shared_ptr<std::exception>>
+    auto Array<ElementType>::create(std::size_t requestedCapacity) noexcept -> Result<Array>
     {
         auto *space = new(std::nothrow) ElementType[requestedCapacity];
         if (space == nullptr) return std::unexpected(std::make_shared<std::bad_alloc>());
@@ -167,7 +167,7 @@ namespace bignumber {
 
 
     template<typename ElementType>
-    auto Array<ElementType>::push_back(const ElementType &element) noexcept -> std::expected<void, std::shared_ptr<std::exception> >
+    auto Array<ElementType>::push_back(const ElementType &element) noexcept -> Result<void>
     {
         if (mSize < mCapacity) {
             data[mSize] = element;
@@ -180,7 +180,7 @@ namespace bignumber {
 
 
     template<typename ElementType>
-    auto Array<ElementType>::push_back(ElementType &&element) noexcept -> std::expected<void, std::shared_ptr<std::exception> >
+    auto Array<ElementType>::push_back(ElementType &&element) noexcept -> Result<void>
     {
         if (mSize < mCapacity) {
             data[mSize] = std::move(element);
