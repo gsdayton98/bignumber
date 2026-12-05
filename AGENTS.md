@@ -86,9 +86,11 @@ The CMake namespace `bignumber::` names the package; the C++ namespace is `bignu
 
 - Public headers go in `include/bignumber/*.hpp`, sources in `src/*.cpp`. Every new file must be added to `add_library` in `CMakeLists.txt`, and public headers to `HEADERS`.
 - Mark exported symbols with `BIGNUMBER_API`; visibility is hidden by default (`-fvisibility=hidden`).
-- Error handling (see `README.md`): functions that can fail return `std::optional<>`. Constructors are private and only
-  initialize the structure; a construction that can fail goes through a factory function that returns `std::expected<>`.
-- Indentation: the mode line says `c-basic-offset:2`, but `array.hpp` uses 4 spaces. The rule is an open decision in `TODO.md`.
+- Error handling (see `README.md`): functions that can fail return `Result<>` (`include/bignumber/result.hpp`): a
+  `std::expected<T, std::shared_ptr<std::exception>>`, with a specialization `Result<T&>` that holds a reference.
+  Constructors are private and only initialize the structure; a construction that can fail goes through a factory
+  function that returns `Result<>`.
+- Indentation: 4 spaces, matching the `c-basic-offset:4` in each file's mode line.
 
 ## Repository conventions
 

@@ -2,6 +2,8 @@
 // Copyright 2026 Glen S. Dayton. Rights reserved according to terms of included license.//
 #include <boost/test/unit_test.hpp>
 #include <bignumber/array.hpp>
+#include <iterator>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -118,6 +120,86 @@ BOOST_AUTO_TEST_CASE(test_push_back_full)
     BOOST_CHECK_EQUAL(overflow.error()->what(), "std::bad_alloc");
     BOOST_CHECK_EQUAL(array.size(), 1u);
     BOOST_CHECK_EQUAL(array[0], 1);
+}
+
+BOOST_AUTO_TEST_CASE(test_at)
+{
+    auto result = bignumber::Array<int>::create(3);
+    BOOST_REQUIRE(result.has_value());
+    auto& array = result.value();
+    BOOST_REQUIRE(array.push_back(4).has_value());
+    BOOST_REQUIRE(array.push_back(5).has_value());
+
+    const auto first = array.at(0);
+    BOOST_REQUIRE(first.has_value());
+    BOOST_CHECK_EQUAL(first.value(), 4);
+
+    // at() yields a reference, so it can modify the element.
+    const auto second = array.at(1);
+    BOOST_REQUIRE(second.has_value());
+    second.value() = 50;
+    BOOST_CHECK_EQUAL(array[1], 50);
+
+    // Within capacity but beyond size is out of range.
+    const auto beyondSize = array.at(2);
+    BOOST_REQUIRE(! beyondSize.has_value());
+    BOOST_CHECK(dynamic_cast<std::out_of_range*>(beyondSize.error().get()) != nullptr);
+    BOOST_CHECK(! array.at(100).has_value());
+}
+
+BOOST_AUTO_TEST_CASE(test_at_const)
+{
+    auto result = bignumber::Array<int>::create(2);
+    BOOST_REQUIRE(result.has_value());
+    BOOST_REQUIRE(result.value().push_back(9).has_value());
+
+    const auto& array = result.value();
+    const auto present = array.at(0);
+    BOOST_REQUIRE(present.has_value());
+    BOOST_CHECK_EQUAL(present.value(), 9);
+    BOOST_CHECK(! array.at(1).has_value());
+}
+
+BOOST_AUTO_TEST_CASE(test_range_for)
+{
+    auto result = bignumber::Array<int>::create(5);
+    BOOST_REQUIRE(result.has_value());
+    auto& array = result.value();
+
+    // Empty: no iterations, although the capacity is 5.
+    int count = 0;
+    for ([[maybe_unused]] const int value : array) ++count;
+    BOOST_CHECK_EQUAL(count, 0);
+    BOOST_CHECK(array.begin() == array.end());
+
+    for (int i = 1; i <= 3; ++i) BOOST_REQUIRE(array.push_back(i).has_value());
+
+    // Only the pushed elements are visited, in order.
+    int sum = 0;
+    int visited = 0;
+    for (const int value : array) { sum += value; ++visited; }
+    BOOST_CHECK_EQUAL(visited, 3);
+    BOOST_CHECK_EQUAL(sum, 6);
+
+    // Non-const iteration can modify the elements.
+    for (int& value : array) value *= 10;
+    BOOST_CHECK_EQUAL(array[0], 10);
+    BOOST_CHECK_EQUAL(array[2], 30);
+
+    // Const iteration, and the standard algorithms.
+    const auto& constArray = array;
+    BOOST_CHECK_EQUAL(std::distance(constArray.begin(), constArray.end()), 3);
+    BOOST_CHECK_EQUAL(std::distance(array.cbegin(), array.cend()), 3);
+    BOOST_CHECK_EQUAL(std::accumulate(constArray.begin(), constArray.end(), 0), 60);
+}
+
+BOOST_AUTO_TEST_CASE(test_range_for_moved_from)
+{
+    auto result = bignumber::Array<int>::create(2);
+    BOOST_REQUIRE(result.has_value());
+    auto source = std::move(result.value());
+    const auto target = std::move(source);
+    BOOST_CHECK(source.begin() == source.end());  // NOLINT(bugprone-use-after-move)
 }
 
 BOOST_AUTO_TEST_CASE(test_non_trivial_element)
