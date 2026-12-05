@@ -144,6 +144,48 @@ namespace bignumber {
          * when n is not less than size().
          */
         auto at(std::size_t n) const noexcept -> Result<const ElementType&>;
+
+        /// Iterator over the elements of the Array. Valid until the Array is moved from or destroyed.
+        using iterator = ElementType*;
+        /// Iterator over the elements of a constant Array.
+        using const_iterator = const ElementType*;
+
+        /**
+         * Iterator to the first element.
+         * @return Iterator to the first element; equal to end() when the Array is empty.
+         */
+        [[nodiscard]] auto begin() noexcept -> iterator { return data; }
+
+        /**
+         * Iterator to the first element of a constant Array.
+         * @return Iterator to the first element; equal to end() when the Array is empty.
+         */
+        [[nodiscard]] auto begin() const noexcept -> const_iterator { return data; }
+
+        /**
+         * Iterator to the first element of a constant Array.
+         * @return Iterator to the first element; equal to cend() when the Array is empty.
+         */
+        [[nodiscard]] auto cbegin() const noexcept -> const_iterator { return data; }
+
+        /**
+         * Iterator one past the last element. Only the size() elements pushed so far are in the range, not the
+         * whole capacity().
+         * @return Past-the-end iterator.
+         */
+        [[nodiscard]] auto end() noexcept -> iterator { return data + mSize; }
+
+        /**
+         * Iterator one past the last element of a constant Array.
+         * @return Past-the-end iterator.
+         */
+        [[nodiscard]] auto end() const noexcept -> const_iterator { return data + mSize; }
+
+        /**
+         * Iterator one past the last element of a constant Array.
+         * @return Past-the-end iterator.
+         */
+        [[nodiscard]] auto cend() const noexcept -> const_iterator { return data + mSize; }
     };
 
 
