@@ -37,7 +37,11 @@ endif()
 add_library(bignumber SHARED
         src/array.cpp
         include/bignumber/array.hpp
-        include/bignumber/result.hpp)
+        include/bignumber/result.hpp
+        src/big_number.cpp
+        include/bignumber/big_number.hpp
+        src/list.cpp
+        include/bignumber/list.hpp)
 target_include_directories(bignumber PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>

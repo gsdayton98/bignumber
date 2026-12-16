@@ -16,6 +16,13 @@
 
 namespace bignumber {
     /**
+     * Exception free implementation of an array that can grow to a fixed capacity.
+     *
+     * bignumber::Array does not allow unlimited growth in the array capacity. If you run out of capacity, you must
+     * create a new bigger array, and copy the data from the old to the new. I expect an application would avoid this
+     * copying, and instead implement a linked list of fixed length arrays with iterators that would step through a
+     * array until the end, and if another entry exists in the list, continue the stepping through the next entry in
+     * the list.
      *
      * @tparam ElementType
      */
